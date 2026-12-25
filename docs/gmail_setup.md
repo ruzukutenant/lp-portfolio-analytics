@@ -165,7 +165,7 @@ export ANTHROPIC_API_KEY=sk-ant-...
 python parse_emails_with_llm.py
 ```
 
-This reads `founder_quarterly_email.json`, finds entries with raw bodies but null structured fields, and asks Claude to fill them in. Default model is `claude-sonnet-4-6`; the system prompt is cached so cost per email after the first is mostly the email body itself. ~30 emails per fund per year typically costs under $0.10 per refresh.
+This reads `founder_quarterly_email.json`, finds entries with raw bodies but null structured fields, and asks Claude to fill them in. Default model is `claude-sonnet-5-6`; the system prompt is cached so cost per email after the first is mostly the email body itself. ~30 emails per fund per year typically costs under $0.10 per refresh.
 
 **Reparse everything** (e.g., if you tweaked the extraction prompt):
 

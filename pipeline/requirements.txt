@@ -11,4 +11,4 @@ google-auth-httplib2>=0.2
 google-auth-oauthlib>=1.2
 
 # LLM-based email parsing
-anthropic>=0.40
+anthropic>=0.77

@@ -35,7 +35,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_INPUT = REPO_ROOT / "sample_inputs" / "founder_quarterly_email.json"
 
-MODEL = "claude-sonnet-4-6"
+MODEL = "claude-sonnet-5-6"
 
 EXTRACTION_TOOL = {
     "name": "record_founder_update",
@@ -169,7 +169,8 @@ def extract_fields(client, email_body: str, subject: str | None) -> dict:
 
     response = client.messages.create(
         model=MODEL,
-        max_tokens=1024,
+        max_tokens=8000,  # thinking counts toward this, not just the tool call
+        output_config={"effort": "low"},
         system=[
             {
                 "type": "text",
@@ -178,16 +179,20 @@ def extract_fields(client, email_body: str, subject: str | None) -> dict:
             }
         ],
         tools=[EXTRACTION_TOOL],
-        tool_choice={"type": "tool", "name": "record_founder_update"},
+        # This model rejects forced tool use; the system prompt asks for the call.
+        tool_choice={"type": "auto"},
         messages=[{"role": "user", "content": user_content}],
     )
 
-    for block in response.content:
-        if block.type == "tool_use" and block.name == "record_founder_update":
-            return block.input
+    # Any other stop reason (refusal, max_tokens, schema_enforcement_failed) can
+    # leave a cut-off tool call, so only a completed call counts.
+    if response.stop_reason == "tool_use":
+        for block in response.content:
+            if block.type == "tool_use" and block.name == "record_founder_update":
+                return block.input
 
     raise RuntimeError(
-        f"Claude did not call the extraction tool. stop_reason={response.stop_reason}"
+        f"Claude did not complete the extraction tool call. stop_reason={response.stop_reason}"
     )
 
 
